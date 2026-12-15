@@ -43,6 +43,12 @@ modules:
         - go
         - java-25-openjdk-devel
         - AusweisApp2
+        # Native instead of Flatpak: the Flatpak's PID namespace hides host
+        # processes, so Discord cannot detect running games. Terra ships
+        # with Bazzite but is disabled; this enables it for this install only.
+        - repo: terra
+          packages:
+            - discord
   - type: containerfile
     snippets:
       # Brave disables Windows-style middle-button autoscroll on Linux by
@@ -70,7 +76,6 @@ modules:
           - io.dbeaver.DBeaverCommunity
           - io.dbeaver.DBeaverCommunity.Client.pgsql
           - com.bitwarden.desktop
-          - com.discordapp.Discord
           - com.spotify.Client
           - io.github.ilya_zlobintsev.LACT
           - com.google.AndroidStudio

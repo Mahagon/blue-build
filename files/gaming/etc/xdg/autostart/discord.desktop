@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Discord
+Exec=/usr/bin/discord --start-minimized
+Terminal=false
+Type=Application
