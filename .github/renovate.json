@@ -11,7 +11,7 @@
   ],
   "prCreation": "immediate",
   "automerge": true,
-  "automergeType": "pr",
+  "automergeType": "branch",
   "customManagers": [
     {
       "customType": "regex",
