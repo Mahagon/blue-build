@@ -1,0 +1,2 @@
+# EEE on Realtek NICs (r8169) causes high latency and packet loss, so turn it off.
+ACTION=="add", SUBSYSTEM=="net", DRIVERS=="r8169", RUN+="/usr/bin/ethtool --set-eee $name eee off"
