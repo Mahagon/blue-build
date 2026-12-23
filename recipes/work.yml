@@ -23,7 +23,6 @@ modules:
         - helm
         - starship
         - terraform
-        - k9s
         - gh
         - git-lfs
         - tig
@@ -64,6 +63,7 @@ modules:
       - shared/install-prettier.sh
       - shared/install-yq.sh
       - shared/install-opentofu.sh
+      - shared/install-k9s.sh
       - work/install-granted.sh
       - work/install-helm-diff.sh
       - work/install-helmfile.sh

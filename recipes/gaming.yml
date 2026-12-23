@@ -26,7 +26,6 @@ modules:
         - kubernetes-client
         - just
         - helm
-        - k9s
         - gh
         - tig
         - chezmoi
@@ -64,6 +63,7 @@ modules:
       - shared/install-prettier.sh
       - shared/install-yq.sh
       - shared/install-opentofu.sh
+      - shared/install-k9s.sh
       - gaming/install-codex.sh
       - gaming/install-hytale.sh
       - gaming/install-solidcraft.sh
