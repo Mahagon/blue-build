@@ -14,3 +14,6 @@ fi
 
 dconf write "/org/gnome/Ptyxis/Profiles/$PROFILE_UUID/palette" "'aperture-industrial'"
 dconf write "/org/gnome/Ptyxis/Profiles/$PROFILE_UUID/opacity" 0.97
+# Run fish in the terminal; bash stays the login shell.
+dconf write "/org/gnome/Ptyxis/Profiles/$PROFILE_UUID/use-custom-command" true
+dconf write "/org/gnome/Ptyxis/Profiles/$PROFILE_UUID/custom-command" "'/usr/bin/fish'"

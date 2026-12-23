@@ -1,0 +1,7 @@
+#!/bin/bash
+# Make the Fish profile Konsole's default. Bash stays the login shell.
+# hash: {{ include "dot_local/share/konsole/Fish.profile" | sha256sum }}
+
+set -euo pipefail
+
+kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile Fish.profile
