@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Undo the last [count] commits, keeping their changes staged.
+# Usage: git uncommit [count] [git reset options...]
+set -euo pipefail
+
+count=${1:-1}
+if [[ ! $count =~ ^[0-9]+$ ]]; then
+  echo "Usage: git uncommit [count] [git reset options...]" >&2
+  exit 1
+fi
+
+git reset "${@:2}" --soft "HEAD~${count}"

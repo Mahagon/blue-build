@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Create and push a release/<kind>/<name>/<version> tag.
+set -euo pipefail
+
+if [[ $# -lt 3 ]]; then
+  echo "Usage: grelease <image|chart> <name> <version>" >&2
+  exit 1
+fi
+kind=$1 name=$2 version=$3
+
+if [[ $kind != image && $kind != chart ]]; then
+  echo "Error: kind must be 'image' or 'chart'" >&2
+  exit 1
+fi
+
+tag="release/${kind}/${name}/${version}"
+force=()
+if git rev-parse --quiet --verify "refs/tags/${tag}" >/dev/null; then
+  read -r -p "Tag '${tag}' already exists. Force overwrite? (y/n): " reply
+  if [[ ! $reply =~ ^[Yy]$ ]]; then
+    echo "Aborted."
+    exit 1
+  fi
+  force=(--force)
+fi
+
+git tag -a "${force[@]}" "$tag" -m "Release ${name} version ${version}"
+git push origin "refs/tags/${tag}" "${force[@]}"

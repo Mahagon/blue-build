@@ -1,28 +1,15 @@
 #!/usr/bin/env bash
+# get_k8s_aws_credentials and cleanup_k8s_aws_credentials for interactive
+# bash; they live in the shared library so the scripts in /usr/bin use the
+# same code.
 
-_validate_environment() {
-  local environment=$1
-  case "$environment" in
-    predev|dev|staging|prod) return 0 ;;
-    *) echo "Error: unknown environment '$environment' (expected: predev, dev, staging, prod)" >&2; return 1 ;;
-  esac
-}
-
-get_k8s_aws_credentials() {
-  local environment=${1:-predev}
-  _validate_environment "$environment" || return 1
-  assume "$environment"
-  kubectl config use-context "zvoove-$environment-cluster"
-}
-
-cleanup_k8s_aws_credentials() {
-  local environment=${1:-predev}
-  kubectl config unset "users.zvoove-$environment-cluster" || true
-}
+# shellcheck source=SCRIPTDIR/../../usr/share/zvoove/lib.sh
+source /usr/share/zvoove/lib.sh
 
 if [[ -n "${BASH_VERSION:-}" ]]; then
   _zvoove_environments() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
-    mapfile -t COMPREPLY < <(compgen -W "predev dev staging prod" -- "$cur")
+    mapfile -t COMPREPLY < <(compgen -W "${ZVOOVE_ENVIRONMENTS[*]}" -- "$cur")
   }
+  complete -F _zvoove_environments get_k8s_aws_credentials cleanup_k8s_aws_credentials k9saws
 fi

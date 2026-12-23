@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Run terraform plan or apply for a zvoove environment, with the AWS
+# credentials and GitHub environment variables that CI uses.
+# Usage: tfaws-run <plan|apply> [environment] [folder] [terraform options...]
+set -euo pipefail
+# shellcheck source=SCRIPTDIR/../share/zvoove/lib.sh
+source /usr/share/zvoove/lib.sh
+
+if [[ $# -lt 1 || ! $1 =~ ^(plan|apply)$ ]]; then
+  echo "Usage: tfaws-run <plan|apply> [environment] [folder] [terraform options...]" >&2
+  exit 1
+fi
+verb=$1 environment=${2:-predev} folder=${3:-$ZVOOVE_TF_FOLDER}
+
+zvoove_aws_login "$environment"
+zvoove_export_gh_vars "$environment"
+
+var_file=()
+if [[ -f ${folder}/${environment}.tfvars ]]; then
+  var_file=(-var-file="${environment}.tfvars")
+fi
+exec terraform -chdir="$folder" "$verb" "${var_file[@]}" "${@:4}"

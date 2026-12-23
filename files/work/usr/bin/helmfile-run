@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Run a helmfile setup.sh of the platform-engineering repo against an
+# environment. Run it from the repo root.
+set -euo pipefail
+# shellcheck source=SCRIPTDIR/../share/zvoove/lib.sh
+source /usr/share/zvoove/lib.sh
+
+k8s_dir="infrastructure/k8s"
+
+usage() {
+  echo "Usage: helmfile-run <apply|sync|diff|template|destroy> <subfolder> [environment]" >&2
+  exit 1
+}
+
+[[ $# -ge 2 ]] || usage
+action=$1 subfolder=$2 environment=${3:-predev}
+
+case $action in
+  apply | diff) verb="$action --context 3" ;;
+  sync | template | destroy) verb=$action ;;
+  *) usage ;;
+esac
+
+zvoove_validate_environment "$environment"
+if [[ ! -d ./${k8s_dir} ]]; then
+  echo "Error: ./${k8s_dir} not found (run from the platform-engineering repo root)" >&2
+  exit 1
+fi
+
+if [[ $action == destroy ]]; then
+  read -r -n 1 -p "Are you sure to destroy the ${subfolder} deployment in ${environment}? [press y] " reply
+  echo
+  if [[ ! $reply =~ ^[Yy]$ ]]; then
+    echo abort
+    exit 1
+  fi
+fi
+
+get_k8s_aws_credentials "$environment"
+ENVIRONMENT=$environment DEV_MACHINE=1 HELMFILE_VERB=$verb exec "./${k8s_dir}/${subfolder}/setup.sh"

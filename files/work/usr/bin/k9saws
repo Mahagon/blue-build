@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Open k9s on a zvoove cluster. Outside dev and predev the cluster user is
+# removed from the kubeconfig again when k9s exits.
+# Usage: k9saws [environment] [k9s options...]
+set -euo pipefail
+# shellcheck source=SCRIPTDIR/../share/zvoove/lib.sh
+source /usr/share/zvoove/lib.sh
+
+environment=${1:-predev}
+zvoove_validate_environment "$environment"
+
+if [[ $environment != dev && $environment != predev ]]; then
+  trap 'cleanup_k8s_aws_credentials "$environment"' EXIT
+fi
+get_k8s_aws_credentials "$environment"
+EDITOR="code --wait" /usr/bin/k9s --context "zvoove-${environment}-cluster" "${@:2}"

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Fetch, then rebase the current branch onto [upstream] (default origin/main).
+# Usage: git fetch-rebase [upstream] [git rebase options...]
+set -euo pipefail
+
+upstream=${1:-origin/main}
+git fetch
+git rebase "${@:2}" "$upstream"
