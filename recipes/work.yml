@@ -83,8 +83,6 @@ modules:
   - type: default-flatpaks
     configurations:
       - scope: system
-        repo-url: https://dl.flathub.org/repo/flathub.flatpakrepo
-        repo-name: flathub
         install:
           - io.dbeaver.DBeaverCommunity
           - io.dbeaver.DBeaverCommunity.Client.pgsql
