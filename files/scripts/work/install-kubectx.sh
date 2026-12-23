@@ -11,9 +11,9 @@ curl -fsSL --retry 5 --retry-delay 5 "https://github.com/ahmetb/kubectx/releases
   -o /tmp/kubens.tar.gz
 curl -fsSL --retry 5 --retry-delay 5 "https://github.com/ahmetb/kubectx/releases/download/v${KUBECTX_VERSION}/checksums.txt" \
   -o /tmp/kubectx-checksums.txt
-echo "$(grep "kubectx_v${KUBECTX_VERSION}_linux_x86_64.tar.gz" /tmp/kubectx-checksums.txt | awk '{print $1}')  /tmp/kubectx.tar.gz" \
+echo "$(grep "kubectx_v${KUBECTX_VERSION}_linux_x86_64.tar.gz$" /tmp/kubectx-checksums.txt | awk '{print $1}')  /tmp/kubectx.tar.gz" \
   | sha256sum --check
-echo "$(grep "kubens_v${KUBECTX_VERSION}_linux_x86_64.tar.gz" /tmp/kubectx-checksums.txt | awk '{print $1}')  /tmp/kubens.tar.gz" \
+echo "$(grep "kubens_v${KUBECTX_VERSION}_linux_x86_64.tar.gz$" /tmp/kubectx-checksums.txt | awk '{print $1}')  /tmp/kubens.tar.gz" \
   | sha256sum --check
 tar xzf /tmp/kubectx.tar.gz -C /usr/bin kubectx
 tar xzf /tmp/kubens.tar.gz -C /usr/bin kubens

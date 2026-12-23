@@ -9,7 +9,7 @@ curl -fsSL --retry 5 --retry-delay 5 "https://github.com/vmware-tanzu/velero/rel
   -o /tmp/velero.tar.gz
 curl -fsSL --retry 5 --retry-delay 5 "https://github.com/vmware-tanzu/velero/releases/download/v${VELERO_VERSION}/CHECKSUM" \
   -o /tmp/velero-checksums.txt
-echo "$(grep "velero-v${VELERO_VERSION}-linux-amd64.tar.gz" /tmp/velero-checksums.txt | awk '{print $1}')  /tmp/velero.tar.gz" \
+echo "$(grep "velero-v${VELERO_VERSION}-linux-amd64.tar.gz$" /tmp/velero-checksums.txt | awk '{print $1}')  /tmp/velero.tar.gz" \
   | sha256sum --check
 tar xzf /tmp/velero.tar.gz -C /tmp "velero-v${VELERO_VERSION}-linux-amd64/velero"
 mv "/tmp/velero-v${VELERO_VERSION}-linux-amd64/velero" /usr/bin/velero

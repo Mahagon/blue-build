@@ -9,7 +9,7 @@ curl -fsSL --retry 5 --retry-delay 5 "https://github.com/terraform-docs/terrafor
   -o /tmp/terraform-docs.tar.gz
 curl -fsSL --retry 5 --retry-delay 5 "https://github.com/terraform-docs/terraform-docs/releases/download/v${TERRAFORM_DOCS_VERSION}/terraform-docs-v${TERRAFORM_DOCS_VERSION}.sha256sum" \
   -o /tmp/terraform-docs-checksums.txt
-echo "$(grep "linux-amd64.tar.gz" /tmp/terraform-docs-checksums.txt | awk '{print $1}')  /tmp/terraform-docs.tar.gz" \
+echo "$(grep "linux-amd64.tar.gz$" /tmp/terraform-docs-checksums.txt | awk '{print $1}')  /tmp/terraform-docs.tar.gz" \
   | sha256sum --check
 tar -xzf /tmp/terraform-docs.tar.gz -C /usr/bin terraform-docs
 chmod +x /usr/bin/terraform-docs

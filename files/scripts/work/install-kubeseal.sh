@@ -9,7 +9,7 @@ curl -fsSL --retry 5 --retry-delay 5 "https://github.com/bitnami-labs/sealed-sec
   -o /tmp/kubeseal.tar.gz
 curl -fsSL --retry 5 --retry-delay 5 "https://github.com/bitnami-labs/sealed-secrets/releases/download/v${KUBESEAL_VERSION}/sealed-secrets_${KUBESEAL_VERSION}_checksums.txt" \
   -o /tmp/kubeseal-checksums.txt
-echo "$(grep "kubeseal-${KUBESEAL_VERSION}-linux-amd64.tar.gz" /tmp/kubeseal-checksums.txt | awk '{print $1}')  /tmp/kubeseal.tar.gz" \
+echo "$(grep "kubeseal-${KUBESEAL_VERSION}-linux-amd64.tar.gz$" /tmp/kubeseal-checksums.txt | awk '{print $1}')  /tmp/kubeseal.tar.gz" \
   | sha256sum --check
 tar xzf /tmp/kubeseal.tar.gz -C /usr/bin kubeseal
 chmod +x /usr/bin/kubeseal
