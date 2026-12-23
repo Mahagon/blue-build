@@ -27,6 +27,108 @@ gmerge() {
   fi
 }
 
+# Merge a GitHub PR as a fast-forward of its base branch. GitHub's "Rebase and
+# merge" can't sign the rewritten commits, so branches that require signed
+# commits and linear history reject it. Commits that are already on top of the
+# base and verified are pushed as-is (keeps e.g. GitHub's signature on bot
+# commits); otherwise the branch is rebased in a temporary worktree and
+# re-signed with your key. Runs in a subshell so set -e and traps stay local.
+ghmerge() (
+  set -euo pipefail
+  local pr=${1:-}
+  if [[ -z $pr ]]; then
+    echo "Usage: ghmerge <pr-url|pr-number>"
+    return 1
+  fi
+  if [[ ! $pr =~ ^[0-9]+$ && ! $pr =~ ^https://github\.com/[^/]+/[^/]+/pull/[0-9]+/?$ ]]; then
+    echo "not a PR number or https://github.com/<owner>/<repo>/pull/<n> URL: $pr"
+    return 1
+  fi
+
+  local repo
+  repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner) || {
+    echo "run ghmerge inside a clone of the PR's repository"
+    return 1
+  }
+  if [[ $pr =~ ^https://github\.com/([^/]+/[^/]+)/pull/ && ${BASH_REMATCH[1],,} != "${repo,,}" ]]; then
+    echo "PR belongs to ${BASH_REMATCH[1]}, but this clone is ${repo}"
+    return 1
+  fi
+
+  local info number state base head head_sha cross
+  info=$(
+    gh pr view "$pr" --json number,state,baseRefName,headRefName,headRefOid,isCrossRepository \
+      --jq '"\(.number) \(.state) \(.baseRefName) \(.headRefName) \(.headRefOid) \(.isCrossRepository)"'
+  )
+  read -r number state base head head_sha cross <<<"$info"
+  if [[ $state != "OPEN" ]]; then
+    echo "PR #${number} is ${state,,}"
+    return 1
+  fi
+  if [[ $cross == "true" ]]; then
+    echo "PR #${number} comes from a fork; ghmerge only handles same-repo branches"
+    return 1
+  fi
+
+  if ! gh pr checks "$number" >/dev/null 2>&1; then
+    gh pr checks "$number" || true
+    read -r -p "Checks are not all green. Merge anyway? (y/n): " REPLY
+    [[ $REPLY =~ ^[Yy]$ ]] || return 1
+  fi
+
+  git fetch --quiet origin "$base" "$head"
+  local base_sha merge_sha
+  base_sha=$(git rev-parse "origin/${base}")
+  if [[ $(git rev-parse "origin/${head}") != "$head_sha" ]]; then
+    echo "origin/${head} does not match the PR head; push or fetch and retry"
+    return 1
+  fi
+
+  local unverified
+  unverified=$(gh api "repos/${repo}/pulls/${number}/commits" --paginate \
+    --jq '.[] | select(.commit.verification.verified | not) | .sha')
+  if git merge-base --is-ancestor "$base_sha" "$head_sha" && [[ -z $unverified ]]; then
+    merge_sha=$head_sha
+    echo "PR #${number} is on top of ${base} and all commits are verified; pushing as-is."
+  else
+    local worktree
+    worktree=$(mktemp -d "${TMPDIR:-/tmp}/ghmerge.XXXXXX")
+    trap 'git worktree remove --force "$worktree" 2>/dev/null || true; rm -rf "$worktree"' EXIT
+    git worktree add --quiet --detach "$worktree" "$head_sha"
+    if ! git -C "$worktree" -c commit.gpgsign=true rebase --quiet "$base_sha"; then
+      git -C "$worktree" rebase --abort || true
+      echo "rebase onto ${base} has conflicts; resolve them on the branch first"
+      return 1
+    fi
+    merge_sha=$(git -C "$worktree" rev-parse HEAD)
+    if git log --format='%G?' "${base_sha}..${merge_sha}" | grep -qv '^[GU]$'; then
+      echo "rebased commits are not all signed with a valid key"
+      return 1
+    fi
+  fi
+
+  git log --format='%h %G? %s' "${base_sha}..${merge_sha}"
+  read -r -p "Fast-forward ${base} to these commits and push? (y/n): " REPLY
+  [[ $REPLY =~ ^[Yy]$ ]] || return 1
+
+  if [[ $merge_sha != "$head_sha" ]]; then
+    git push --quiet --force-with-lease="${head}:${head_sha}" origin "${merge_sha}:refs/heads/${head}"
+  fi
+  git push --quiet origin "${merge_sha}:refs/heads/${base}"
+
+  local i
+  for i in {1..10}; do
+    [[ $(gh pr view "$number" --json state --jq .state) == "MERGED" ]] && break
+    sleep 2
+  done
+  if [[ $(gh pr view "$number" --json state --jq .state) == "MERGED" ]]; then
+    git push --quiet origin --delete "$head" 2>/dev/null || true
+    echo "PR #${number} merged into ${base}"
+  else
+    echo "pushed ${base}, but GitHub has not marked PR #${number} as merged yet"
+  fi
+)
+
 gr() {
   local __branch=${1:-origin/main}
   git fetch
