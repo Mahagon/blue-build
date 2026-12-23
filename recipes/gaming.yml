@@ -30,6 +30,7 @@ modules:
         - tig
         - chezmoi
         - starship
+        - fish
         - pre-commit
         - fzf
         - nodejs

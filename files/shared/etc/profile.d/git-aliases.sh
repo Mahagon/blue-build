@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Short git aliases for bash. The logic lives in /usr/bin (gfixup, gmerge,
-# ghmerge, grelease, git-*) so it works from any shell or script.
+# ghmerge, grelease, git-*) so it works from any shell or script. fish gets
+# the same names as abbreviations (vendor_conf.d/git-abbr.fish).
 
 alias gc='git commit --signoff --message'
 alias gca='git commit --signoff --amend'

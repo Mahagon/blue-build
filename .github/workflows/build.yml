@@ -35,6 +35,12 @@ jobs:
         run: .github/scripts/shell-scripts.sh | xargs -0 -n 1 bash -n
       - name: Shellcheck all scripts
         run: .github/scripts/shell-scripts.sh | xargs -0 shellcheck --severity=error
+      - name: Check fish config
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fish
+          find files -name '*.fish' -type f -exec fish --no-execute {} \;
+          find files -name '*.fish' -type f -exec fish_indent --check {} +
       - name: Check recipes list every install script
         run: .github/scripts/check-recipe-scripts.sh
   test-work-install-scripts:
