@@ -68,6 +68,7 @@ modules:
       - gaming/install-codex.sh
       - gaming/install-hytale.sh
       - gaming/install-solidcraft.sh
+      - gaming/install-smart-video-wallpaper.sh
   - type: default-flatpaks
     configurations:
       - scope: system
