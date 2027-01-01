@@ -40,6 +40,9 @@ modules:
         - ksshaskpass
         - pinentry-qt
         - gimp
+        # RPM instead of Flatpak: the AI plugin cannot install its local
+        # server from inside the Flatpak sandbox.
+        - krita
         - go
         - java-25-openjdk-devel
         - AusweisApp2
@@ -67,6 +70,7 @@ modules:
       - shared/install-k9s.sh
       - gaming/install-codex.sh
       - gaming/install-hytale.sh
+      - gaming/install-krita-ai-diffusion.sh
       - gaming/install-solidcraft.sh
       - gaming/install-smart-video-wallpaper.sh
   - type: default-flatpaks
