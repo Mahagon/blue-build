@@ -69,10 +69,13 @@ modules:
       - shared/install-opentofu.sh
       - shared/install-k9s.sh
       - gaming/install-codex.sh
+      - gaming/install-filmcraft.sh
       - gaming/install-hytale.sh
       - gaming/install-krita-ai-diffusion.sh
       - gaming/install-solidcraft.sh
       - gaming/install-smart-video-wallpaper.sh
+      - gaming/install-soundcraft.sh
+      - gaming/install-texturecraft.sh
   - type: default-flatpaks
     configurations:
       - scope: system
