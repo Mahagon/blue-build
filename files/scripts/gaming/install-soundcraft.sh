@@ -16,5 +16,8 @@ rpm2cpio "/tmp/${SOUNDCRAFT_RPM}" | cpio -idm -D /tmp/soundcraft
 cp -r /tmp/soundcraft/usr/. /usr/
 # Unpacking skips the RPM's post-install step, which registers the file types.
 update-mime-database /usr/share/mime
-update-desktop-database -q /usr/share/applications
+# The CI test runner has no update-desktop-database, the image does.
+if command -v update-desktop-database >/dev/null; then
+  update-desktop-database -q /usr/share/applications
+fi
 rm -rf "/tmp/${SOUNDCRAFT_RPM}" /tmp/soundcraft-SHA256SUMS.txt /tmp/soundcraft

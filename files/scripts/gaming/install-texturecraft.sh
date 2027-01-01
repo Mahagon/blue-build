@@ -16,5 +16,8 @@ rpm2cpio "/tmp/${TEXTURECRAFT_RPM}" | cpio -idm -D /tmp/texturecraft
 cp -r /tmp/texturecraft/usr/. /usr/
 # Unpacking skips the RPM's post-install step, which registers the file types.
 update-mime-database /usr/share/mime
-update-desktop-database -q /usr/share/applications
+# The CI test runner has no update-desktop-database, the image does.
+if command -v update-desktop-database >/dev/null; then
+  update-desktop-database -q /usr/share/applications
+fi
 rm -rf "/tmp/${TEXTURECRAFT_RPM}" /tmp/texturecraft-SHA256SUMS.txt /tmp/texturecraft
